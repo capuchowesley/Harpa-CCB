@@ -530,7 +530,7 @@
     el('text', { x: 400, y: ly - 4, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 17, 'font-weight': 'bold', fill: '#fff' }, lg, 'E');
     el('text', { x: 422, y: ly - 3, 'font-family': SANS, 'font-size': 22, fill: INK }, lg, 'mão esquerda (acompanhamento)');
     if (self.harp) {
-      el('text', { x: 880, y: ly - 3, 'font-family': SANS, 'font-size': 22, fill: INK2 }, lg, 'Dedos: 1 = polegar · 2 = indicador · 3 = médio · 4 = anular (sem o mindinho)');
+      el('text', { x: 880, y: ly - 3, 'font-family': SANS, 'font-size': 22, fill: INK2 }, lg, 'Dedos: 1 polegar (nota mais aguda da mão) · 2 indicador · 3 médio · 4 anular');
       el('text', { x: 86, y: ly + 36, 'font-family': SANS, 'font-size': 22, fill: INK2 }, lg, self.harp.cfg.kind === 'pedal'
         ? 'Avisos entre as pautas:  ▲ pedal sobe (♭→♮→♯)  ·  ▼ pedal desce  ·  ↺ voltar ao ajuste do começo (próxima estrofe)  ·  ! troca difícil'
         : 'Avisos entre as pautas:  ▲ levantar a alavanca  ·  ▼ abaixar  ·  ↺ voltar ao ajuste do começo (próxima estrofe)  ·  ! troca difícil');

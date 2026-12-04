@@ -6,7 +6,8 @@
  *   • harpa de pedais: discos no pescoço + painel dos 7 pedais (Ré Dó Si | Mi Fá Sol Lá) que deslizam entre ♭ ♮ ♯
  *   • aviso antecipado da próxima troca: anel pulsando na corda/pedal + painel "Próxima troca" com barra de urgência
  *   • corda tocada: brilha na cor da mão (vermelho = direita · azul = esquerda), vibra e some aos poucos
- *   • dedos 1-4 (polegar … anular) sobre a corda e uma faixa translúcida mostrando a posição de cada mão
+ *   • MÃOS: o polegar (1) fica sempre do lado AGUDO (junto ao peito), nas duas mãos, e o anular (4) do lado grave —
+ *     o inverso do piano. Cada mão é desenhada com os 4 dedos; o dedo que toca acende e o polegar é destacado.
  *
  *   view.frame(active, chord, ctx)  ctx = { sec, playing, recent, state, upcoming, look }
  */
@@ -91,8 +92,21 @@
 
     /* ---------- cordas ---------- */
     this.str = {}; this.byLetter = [[], [], [], [], [], [], []];
-    var gStr = el('g', null, svg), gHand = el('g', null, svg), gLev = el('g', null, svg), gBdg = el('g', null, svg), gLbl = el('g', null, svg);
-    this.handBar = { L: el('rect', { rx: 13, fill: HAND.L.badge, opacity: 0, height: 26 }, gHand), R: el('rect', { rx: 13, fill: HAND.R.badge, opacity: 0, height: 26 }, gHand) };
+    var gStr = el('g', null, svg), gHand = el('g', null, svg), gLev = el('g', null, svg), gHnd = el('g', null, svg), gBdg = el('g', null, svg), gLbl = el('g', null, svg);
+    this.hand = {};
+    ['L', 'R'].forEach(function (h) {
+      var col = HAND[h].badge, g = el('g', { opacity: 0 }, gHnd);
+      var o = { g: g, body: el('rect', { rx: 15, height: 30, fill: col, 'fill-opacity': 0.16, stroke: col, 'stroke-opacity': 0.55, 'stroke-width': 1.5 }, g), tips: {} };
+      o.dir = el('path', { fill: col, opacity: 0.8 }, g);                        // seta ▶ do lado do polegar (agudo)
+      for (var f = 1; f <= 4; f++) {
+        var tg = el('g', null, g), th = f === 1;
+        var sh = th ? el('ellipse', { rx: 17, ry: 12, fill: col, 'fill-opacity': 0.9, stroke: '#fff', 'stroke-width': 2 }, tg) : el('circle', { r: 10, fill: col, 'fill-opacity': 0.35, stroke: col, 'stroke-width': 2 }, tg);
+        var tx = el('text', { y: 5, 'text-anchor': 'middle', 'font-family': FONT, 'font-size': th ? 15 : 13, 'font-weight': 'bold', fill: '#fff' }, tg, String(f));
+        var cap = th ? el('text', { y: 28, 'text-anchor': 'middle', 'font-family': FONT, 'font-size': 11, 'font-weight': 'bold', fill: '#fff', opacity: 0.9 }, tg, 'polegar') : null;
+        o.tips[f] = { g: tg, shape: sh, txt: tx, cap: cap };
+      }
+      self.hand[h] = o;
+    });
     for (i = 0; i < n; i++) {
       var sidx = this.lo + i, L = sidx % 7, oct = Math.floor(sidx / 7), x = x0 + i * sp, yt = yTop(i), yb = yBot(i);
       var isC = L === 0, isF = L === 3, bass = sidx < 7 * 3 + 3;
@@ -137,7 +151,16 @@
     var lg2 = el('g', { 'font-family': FONT, 'font-size': 16, fill: T.label }, svg);
     el('circle', { cx: 38, cy: 100, r: 8, fill: HAND.R.badge }, lg2); el('text', { x: 52, y: 106 }, lg2, 'direita');
     el('circle', { cx: 138, cy: 100, r: 8, fill: HAND.L.badge }, lg2); el('text', { x: 152, y: 106 }, lg2, 'esquerda');
-    el('text', { x: 246, y: 106, opacity: 0.75 }, lg2, 'dedos 1–4 · sem o mindinho');
+    // orientação dos dedos na harpa: polegar (1) = nota mais aguda, junto ao peito — nas duas mãos
+    var sg = el('g', { transform: 'translate(236,100)', 'font-family': FONT, 'font-size': 14, fill: T.label }, svg);
+    el('text', { x: 0, y: 5, opacity: 0.8 }, sg, 'graves ◀');
+    [4, 3, 2, 1].forEach(function (f, k) {
+      var cx = 78 + k * 27;
+      if (f === 1) el('ellipse', { cx: cx + 2, cy: 0, rx: 14, ry: 10, fill: T.accent }, sg);
+      else el('circle', { cx: cx, cy: 0, r: 9, fill: 'none', stroke: T.label, 'stroke-opacity': 0.7, 'stroke-width': 1.6 }, sg);
+      el('text', { x: cx + (f === 1 ? 2 : 0), y: 5, 'text-anchor': 'middle', 'font-weight': 'bold', fill: f === 1 ? '#1b1405' : T.label }, sg, String(f));
+    });
+    el('text', { x: 78 + 4 * 27 + 8, y: 5, opacity: 0.8 }, sg, '▶ agudos · peito  (polegar = mais agudo)');
 
     var px = cfg.kind === 'pedal' ? 392 : 430;
     var panel = el('g', null, svg); this.panel = panel;
@@ -306,12 +329,54 @@
         Sx.vib = true;
       } else if (Sx.vib) { Sx.line.setAttribute('d', 'M' + Sx.x + ',' + Sx.yt + ' L' + Sx.x + ',' + Sx.yb); Sx.vib = false; }
     }
+    this.drawHands(recent, active, sec);
+  };
+
+  /* mãos: cada dedo na última corda que tocou (últimos ~2,5 s); dedos sem informação são estimados em tracejado.
+   * Regra da harpa: polegar (1) = corda mais aguda da posição, anular (4) = a mais grave. */
+  HarpView.prototype.drawHands = function (recent, active, sec) {
+    var self = this, cfg = this.cfg;
     ['L', 'R'].forEach(function (h) {
-      var bar = self.handBar[h], hh = hands[h];
-      if (hh) {
-        bar.setAttribute('x', (hh.a - 20).toFixed(1)); bar.setAttribute('width', (hh.b - hh.a + 40).toFixed(1));
-        bar.setAttribute('y', (ysum[h] / ycnt[h] - 13).toFixed(1)); bar.setAttribute('opacity', 0.2);
-      } else bar.setAttribute('opacity', 0);
+      var H = self.hand[h], known = {}, nk = 0, f;
+      (recent || []).forEach(function (it) {
+        var e = it.e;
+        if (e.hand !== h || e.hs == null || e.fin < 1 || e.fin > 4 || it.sec > sec + 0.001 || sec - it.sec > 2.6) return;
+        if (!self.str[e.hs]) return;
+        if (!known[e.fin] || it.sec >= known[e.fin].sec) known[e.fin] = { s: e.hs, sec: it.sec };
+      });
+      (active || []).forEach(function (it) { var e = it.e; if (e.hand === h && e.hs != null && e.fin >= 1 && e.fin <= 4 && self.str[e.hs]) known[e.fin] = { s: e.hs, sec: it.sec, on: true }; });
+      for (f = 1; f <= 4; f++) if (known[f]) nk++;
+      if (!nk) { if (H.shown) { H.g.setAttribute('opacity', 0); H.shown = false; } return; }
+      // espaçamento médio entre cordas por dedo, para estimar os dedos que ainda não tocaram
+      var ks = [], step = 2;
+      for (f = 1; f <= 4; f++) if (known[f]) ks.push(f);
+      if (ks.length >= 2) { var sum = 0, cnt = 0; for (var i = 1; i < ks.length; i++) { sum += Math.abs(known[ks[i]].s - known[ks[i - 1]].s) / (ks[i] - ks[i - 1]); cnt++; } step = clamp(Math.abs(sum / cnt), 1, 3); }
+      var pos = {}, est = {};
+      for (f = 1; f <= 4; f++) {
+        if (known[f]) pos[f] = known[f].s;
+        else {
+          var near = ks.slice().sort(function (a, b) { return Math.abs(a - f) - Math.abs(b - f); })[0];
+          pos[f] = clamp(Math.round(known[near].s + (near - f) * step), self.lo, self.hi);      // mais agudo = dedo menor
+          est[f] = true;
+        }
+      }
+      var xs = [], ys = [], rowY = function (S) { return S.yt + (S.yb - S.yt) * (h === 'L' ? 0.62 : 0.5) + 30; };
+      for (f = 1; f <= 4; f++) {
+        var S = self.str[pos[f]], T = H.tips[f], isOn = known[f] && known[f].on;
+        xs.push(S.x); ys.push(rowY(S));
+        T.g.setAttribute('transform', 'translate(' + S.x.toFixed(1) + ',' + rowY(S).toFixed(1) + ')' + (f === 1 ? ' rotate(-14)' : ''));
+        T.g.setAttribute('opacity', est[f] ? 0.38 : (isOn ? 1 : 0.8));
+        T.shape.setAttribute('stroke-dasharray', est[f] ? '3 3' : '');
+        T.shape.setAttribute('fill-opacity', f === 1 ? (isOn ? 1 : 0.8) : (isOn ? 0.95 : 0.35));
+        if (f !== 1) T.shape.setAttribute('r', isOn ? 12 : 10);
+      }
+      var x0 = Math.min.apply(null, xs) - 24, x1 = Math.max.apply(null, xs) + 24, yc = ys.reduce(function (a, b) { return a + b; }, 0) / 4;
+      H.body.setAttribute('x', x0.toFixed(1)); H.body.setAttribute('width', (x1 - x0).toFixed(1)); H.body.setAttribute('y', (yc - 15).toFixed(1));
+      // seta no lado do polegar (agudo)
+      var thumbRight = pos[1] >= pos[4];
+      var ax = thumbRight ? x1 + 4 : x0 - 4, dxA = thumbRight ? 9 : -9;
+      H.dir.setAttribute('d', 'M' + ax.toFixed(1) + ',' + (yc - 8).toFixed(1) + ' L' + (ax + dxA).toFixed(1) + ',' + yc.toFixed(1) + ' L' + ax.toFixed(1) + ',' + (yc + 8).toFixed(1) + ' Z');
+      H.g.setAttribute('opacity', 1); H.shown = true;
     });
   };
 

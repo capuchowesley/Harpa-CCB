@@ -35,7 +35,8 @@ HarpEngine.timeline(passes)  →  stateAt(passe, tick) · upcoming(passe, tick, 
 4. **Ajuste inicial** (`preset`): o que só aparece alterado no 1º uso vira pré-ajuste, não troca.
 5. **Quando trocar**: janela entre o fim da última nota naquela corda/letra e a nota nova; escolhe o instante com menos atividade das mãos (alavancas) a ~1 tempo da nota. `hard` = sem janela, ou as duas mãos ocupadas.
 6. **Estrofes e finais**: o planejamento segue a sequência real de execução (`PianoAudio.buildSequence`); onde há salto (próxima estrofe, repetição) gera avisos `↺` que restauram o ajuste. Avisos só moram no compasso anterior se este for *sempre* seguido pelo compasso da nota.
-7. **Digitação 1-4**: DP (Viterbi) em distância de **cordas** (não semitons), polegar por baixo/dedo por cima, saltos reposicionam a mão. LH: arpejo `4-3-2-1`, acorde `4-2-1` / `4-3-1`.
+7. **Digitação 1-4 (orientação de harpa, inverso do piano)**: nas duas mãos o **polegar toca a nota mais aguda** da posição (os agudos ficam junto ao peito) e o anular a mais grave. Subir na altura = número do dedo **diminui** (4→3→2→1); ao subir os dedos passam **por baixo** do polegar (1→4/3) e ao descer o polegar passa **por cima** (4/3→1). DP (Viterbi) em distância de **cordas** (não semitons); picos melódicos preferem o polegar; saltos reposicionam a mão. Mão esquerda: arpejo `4-3-2-1` (raiz→10ª), acorde `4-2-1` / `4-3-1`. Adornos (`arranger.js`, opção `thumbHigh`) seguem a mesma orientação.
+8. **Harpa animada**: cada mão é desenhada com os 4 dedos em ordem 4·3·2·1 do grave para o agudo, o polegar destacado ("polegar") do lado agudo, seta apontando para o agudo e legenda esquemática no cabeçalho. Dedos que ainda não tocaram são estimados (tracejado).
 
 ## Partitura (regras de desenho)
 * Avisos: pílulas entre as pautas (`Y_CUE`), no instante calculado, fio tracejado até a nota. `▲` sobe · `▼` desce · `↺` restaurar · `!` difícil · bolinha D/E = mão livre.

@@ -145,6 +145,7 @@
     var ornLevel = opts.orn == null ? 'moderado' : opts.orn;
     var pedal = opts.pedal !== false;
     var MAXF = opts.maxFinger || 5;                        // piano: 5 dedos · harpa: 4 (sem o mindinho)
+    var THI = !!opts.thumbHigh;                            // harpa: o polegar toca a nota MAIS AGUDA da posição (nas duas mãos) — inverso do piano
     var bassLo = opts.bassLo || 33;
     var LF = opts.lhFing || { bass: 5, ladder: LADDER_FING, wide: [5, 2, 1], narrow: [5, 3, 1] };
     var fingerSolver = opts.fingerFn || fingerLine;
@@ -248,14 +249,15 @@
     var cons = mel.map(function () { return { min: 1, max: MAXF }; });
     for (i = 0; i < n; i++) {
       var pl = plan[i], c = cons[i];
-      if (pl.pre) c.min = Math.max(c.min, 2);
+      if (pl.pre) { if (THI) c.max = Math.min(c.max, MAXF - 1); else c.min = Math.max(c.min, 2); }   // apojatura abaixo da nota
       if (pl.main) {
         if (pl.main.kind === 'turn') { c.min = Math.max(c.min, 2); c.max = Math.min(c.max, MAXF - 1); }
+        else if (THI) c.min = Math.max(c.min, 2);              // vizinha superior = dedo de número menor
         else c.max = Math.min(c.max, MAXF - 1);
       }
       if (i > 0 && plan[i - 1].lead) {
         var ld = plan[i - 1].lead, cnt = ld.notes.length;
-        if (ld.dir > 0) c.min = Math.max(c.min, cnt + 1); else c.max = Math.min(c.max, MAXF - cnt);
+        if ((ld.dir > 0) !== THI) c.min = Math.max(c.min, cnt + 1); else c.max = Math.min(c.max, MAXF - cnt);
       }
     }
     var fin = fingerSolver(mel.map(function (m) { return m.midi; }), cons, fifths);
@@ -284,7 +286,7 @@
       if (pl2.pre) {
         var g = Math.max(5, Math.min(14, 0.08 / spt2));
         e0.gr = [pl2.pre.midi]; e0.grKind = 'slash';
-        var gev = addOrn(mel[i].t - g, g, pl2.pre.midi, Math.max(1, f0 - 1), 0.62, e0);
+        var gev = addOrn(mel[i].t - g, g, pl2.pre.midi, THI ? Math.min(MAXF, f0 + 1) : Math.max(1, f0 - 1), 0.62, e0);
         gev.sd = g * 1.2;
         if (i > 0) {
           var pv = melEv[i - 1], room = (mel[i].t - g) - pv.pt;
@@ -298,7 +300,7 @@
         melEv[i].pd = Math.max(12, tstart - melEv[i].pt); melEv[i].sd = melEv[i].pd;
         var nf = fin[i + 1];
         for (var q = 0; q < cn; q++) {
-          var ff = ld2.dir > 0 ? nf - (cn - q) : nf + (cn - q);
+          var ff = (ld2.dir > 0) !== THI ? nf - (cn - q) : nf + (cn - q);
           addOrn(tstart + q * s2, s2, ld2.notes[q], Math.max(1, Math.min(MAXF, ff)), 0.66, melEv[i + 1], mel[i].t);
         }
         melEv[i + 1].gr = ld2.notes.slice(); melEv[i + 1].grKind = 'run';
@@ -306,7 +308,7 @@
       // mordente / grupeto / trinado
       if (pl2.main) {
         var kd = pl2.main.kind, up = stepScale(mel[i].midi, 1), lo = stepScale(mel[i].midi, -1);
-        var fu = Math.min(MAXF, f0 + 1), fl = Math.max(1, f0 - 1);
+        var fu = THI ? Math.max(1, f0 - 1) : Math.min(MAXF, f0 + 1), fl = THI ? Math.min(MAXF, f0 + 1) : Math.max(1, f0 - 1);   // fu = dedo da nota vizinha superior
         var dTot = e0.pd, tt = mel[i].t, dsec = dTot * spt2;
         if (kd === 'mordent') {
           var s = Math.min(sSh, dTot / 5);

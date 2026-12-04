@@ -1,6 +1,6 @@
 /* Service worker — cache offline do aplicativo.
  * Ao publicar uma nova versão, mude VERSION para forçar atualização. */
-const VERSION = 'v5';
+const VERSION = 'v7';
 const CACHE = 'digitahinos-harpa-' + VERSION;
 const FILES = [
   './', 'index.html', 'app.css', 'app.js', 'arranger.js', 'audio.js', 'harp.js', 'sheet.js', 'harpview.js', 'pdf.js',

@@ -162,7 +162,7 @@
     if (c.harp) {
       var look = 2.4 / pass.spt;                                   // avisos aparecem ~2,4 s antes
       c.piano.frame(pl.activeAt(sec), chord, {
-        sec: sec, playing: pl.playing, recent: pl.recentAt(sec, 1.6), look: look, multiOct: c.arr.harp.multiOct,
+        sec: sec, playing: pl.playing, recent: pl.recentAt(sec, 2.7), look: look, multiOct: c.arr.harp.multiOct,
         state: c.tl.stateAt(pi, tk.tick), upcoming: c.tl.upcoming(pi, tk.tick, look)
       });
     } else c.piano.frame(pl.activeAt(sec), chord);

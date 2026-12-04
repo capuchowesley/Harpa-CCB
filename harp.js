@@ -158,12 +158,15 @@
   /* ------------------------------------------------------------------ */
   /* 5. Digitação de harpa (1 = polegar … 4 = anular)                     */
   /* ------------------------------------------------------------------ */
+  /* Na harpa o polegar (1) toca a nota MAIS AGUDA da posição, nas duas mãos (os agudos ficam junto ao peito);
+   * o anular (4) toca a mais grave. Logo, SUBIR na altura = número do dedo DIMINUI (4→3→2→1),
+   * ao subir os dedos passam POR BAIXO do polegar (1→4) e ao descer o polegar passa POR CIMA (4→1). */
   var HMAX = [0, 3, 5, 8];                               // distância máxima (em cordas) entre dedos vizinhos, a 2 e a 3 de distância
   function hPairCost(s0, f0, s1, f1) {
     var d = s1 - s0, ad = Math.abs(d), fd = f1 - f0, afd = Math.abs(fd), c = 0;
     if (d === 0) return f0 === f1 ? 0 : 1.1;
     if (fd === 0) return ad <= 1 ? 3.0 : 0.9 + 0.35 * ad;                    // mesma posição: a mão se desloca
-    if ((fd > 0) === (d > 0)) {
+    if ((d > 0) === (fd < 0)) {                                              // sentido natural: mais agudo = dedo menor
       var ideal = Math.min(3, Math.max(1, Math.ceil(ad / 2)));
       var maxsp = HMAX[afd] + ((f0 === 1 || f1 === 1) ? 1 : 0);
       if (ad > maxsp) c += 1.4 + 0.5 * (ad - maxsp);
@@ -171,11 +174,13 @@
       c += 0.4 * Math.abs(afd - ideal);
       return c;
     }
-    if (d > 0) {                                                             // subindo com dedo que "volta": polegar passa por baixo
-      if (f1 === 1 && f0 >= 2) return 1.0 + (f0 === 2 ? 1.3 : (f0 === 4 ? 0.4 : 0)) + 0.6 * Math.max(0, ad - 2);
+    if (d > 0) {                                                             // subindo com dedo "maior": passa por baixo do polegar (1→4, 1→3)
+      if (f0 === 1 && f1 >= 3) return 0.9 + (f1 === 3 ? 0.25 : 0) + 0.6 * Math.max(0, ad - 2);
+      if (f0 === 1) return 2.4 + 0.6 * Math.max(0, ad - 2);
       return 3.0 + 0.3 * ad;
     }
-    if (f0 === 1 && f1 >= 2) return 1.1 + (f1 === 2 ? 1.0 : (f1 === 4 ? 0.5 : 0)) + 0.5 * Math.max(0, ad - 2);   // descendo: dedo passa por cima do polegar
+    if (f1 === 1 && f0 >= 3) return 1.0 + (f0 === 3 ? 0.25 : 0) + 0.5 * Math.max(0, ad - 2);     // descendo: polegar por cima (4→1, 3→1)
+    if (f1 === 1) return 2.2 + 0.5 * Math.max(0, ad - 2);
     return 3.0 + 0.3 * ad;
   }
   function hStateCost(f) { return f === 4 ? 0.3 : (f === 1 ? 0.1 : 0); }
@@ -187,7 +192,9 @@
     for (i = 0; i < n; i++) { cost.push([INF, INF, INF, INF, INF]); back.push([0, 0, 0, 0, 0]); }
     // restrições dos adornos viram penalidade (com 4 dedos, às vezes não dá para cumprir todas)
     function viol(i, f) { var c = cons && cons[i]; return c && ((c.min != null && f < c.min) || (c.max != null && f > c.max)) ? 40 : 0; }
-    for (f = 1; f <= 4; f++) cost[0][f] = hStateCost(f) + viol(0, f);
+    // "99% das vezes o polegar toca a nota mais aguda de uma passagem": picos melódicos preferem o dedo 1
+    function peak(i, f) { return i > 0 && i < n - 1 && idx[i] > idx[i - 1] && idx[i] > idx[i + 1] ? (f === 1 ? -0.15 : 0.7) : 0; }
+    for (f = 1; f <= 4; f++) cost[0][f] = hStateCost(f) + viol(0, f) + peak(0, f);
     for (i = 1; i < n; i++) {
       for (f = 1; f <= 4; f++) {
         var best = INF, bg = 1;
@@ -195,7 +202,7 @@
           var v = cost[i - 1][g] + hPairCost(idx[i - 1], g, idx[i], f);
           if (v < best) { best = v; bg = g; }
         }
-        cost[i][f] = best + hStateCost(f) + viol(i, f); back[i][f] = bg;
+        cost[i][f] = best + hStateCost(f) + viol(i, f) + peak(i, f); back[i][f] = bg;
       }
     }
     var bf = 1, bv = INF;
@@ -734,7 +741,7 @@
   function arrOpts(opts, cfg) {
     return {
       level: opts.level || 'arp1', orn: opts.orn == null ? 'none' : opts.orn, pedal: true,
-      bassLo: cfg.bassLo, maxFinger: 4, fingerFn: makeFingerFn(),
+      bassLo: cfg.bassLo, maxFinger: 4, thumbHigh: true, fingerFn: makeFingerFn(),
       lhFing: { bass: 4, ladder: [4, 3, 2, 1], wide: [4, 2, 1], narrow: [4, 3, 1] }
     };
   }
