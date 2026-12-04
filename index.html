@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Piano e Harpa dos Hinos — DigitaHinos</title>
+<meta name="description" content="Execução dos 480 hinos ao piano: partitura, letra, cifras, digitação e teclado animado.">
+<meta name="theme-color" content="#2a1b10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Piano Hinos">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-voice="cauda">
+
+<section id="home" class="screen active">
+  <header class="bar">
+    <div class="brand">DigitaHinos</div>
+    <button id="btnSettings" class="icon-btn" aria-label="Configurações" title="Configurações">⚙</button>
+  </header>
+  <main class="home-main">
+    <div class="hero">
+      <svg viewBox="0 0 120 120" class="hero-ico" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="var(--accent)" opacity=".18"/>
+        <rect x="18" y="34" width="84" height="52" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="4"/>
+        <g stroke="var(--ink)" stroke-width="2.5"><line x1="32" y1="34" x2="32" y2="86"/><line x1="46" y1="34" x2="46" y2="86"/><line x1="60" y1="34" x2="60" y2="86"/><line x1="74" y1="34" x2="74" y2="86"/><line x1="88" y1="34" x2="88" y2="86"/></g>
+        <g fill="var(--ink)"><rect x="27" y="34" width="10" height="32" rx="2"/><rect x="41" y="34" width="10" height="32" rx="2"/><rect x="69" y="34" width="10" height="32" rx="2"/><rect x="83" y="34" width="10" height="32" rx="2"/></g>
+      </svg>
+      <h1>Piano dos Hinos</h1>
+      <p class="sub">Hinário nº 5 · 480 hinos para piano e teclado</p>
+    </div>
+    <button id="btnContinue" class="card-btn" hidden>
+      <span class="small">Continuar</span>
+      <span id="continueTitle" class="big"></span>
+    </button>
+    <p class="hint">Abra <b>⚙ Configurações</b> e toque em <b>Biblioteca de hinos</b> para escolher um hino.</p>
+  </main>
+</section>
+
+<section id="settings" class="screen">
+  <header class="bar">
+    <button class="icon-btn back" data-back="home" aria-label="Voltar">‹</button>
+    <div class="title">Configurações</div>
+    <span></span>
+  </header>
+  <main class="scroll">
+    <button id="btnLibrary" class="card-btn primary">
+      <span class="small">Escolher e tocar</span>
+      <span class="big">📖 Biblioteca de hinos (480)</span>
+    </button>
+
+    <h3>Instrumento</h3>
+    <div class="seg2" id="segInst">
+      <button data-i="piano"><b>Piano / teclado</b><small>duas pautas · dedos 1-5</small></button>
+      <button data-i="harp"><b>Harpa</b><small>alavancas ou pedais · dedos 1-4</small></button>
+    </div>
+    <div id="harpOpts" hidden>
+      <h3>Modelo de harpa</h3>
+      <select id="selHarp"></select>
+      <p class="note" id="harpNote"></p>
+      <label class="check"><input type="checkbox" id="chkPreset" checked> Pré-ajustar no começo o que só aparece alterado (menos trocas durante o hino)</label>
+      <label class="check" id="rowPedalDiag"><input type="checkbox" id="chkPedalDiag" checked> Mostrar o diagrama dos pedais na partitura</label>
+      <h3>Nomes nos avisos de troca</h3>
+      <select id="selNames">
+        <option value="cifra">Cifra — F♯, B♭, E♮</option>
+        <option value="solfejo">Solfejo — Fá♯, Si♭, Mi♮</option>
+      </select>
+    </div>
+
+    <div id="voiceBlock">
+    <h3>Som do piano</h3>
+    <div class="seg3" id="segVoice">
+      <button data-v="cauda"><b>Piano de cauda</b><small>brilhante</small></button>
+      <button data-v="suave"><b>Piano suave</b><small>macio, igreja</small></button>
+      <button data-v="eletrico"><b>Elétrico</b><small>tipo Rhodes</small></button>
+    </div>
+    </div>
+
+    <h3>Acompanhamento (mão esquerda)</h3>
+    <select id="selLevel">
+      <option value="acordes">1 · Acordes — baixo + acorde em bloco (mais simples)</option>
+      <option value="arp1">2 · Arpejo simples — raiz · 5ª · 10ª · 5ª</option>
+      <option value="arp2">3 · Arpejo avançado — arpejo rolante de 4 notas</option>
+    </select>
+
+    <h3>Adornos no soprano (mão direita)</h3>
+    <select id="selOrn">
+      <option value="none">Sem adornos</option>
+      <option value="moderado">Moderados — começo e fim de frase</option>
+      <option value="rico">Ricos — também notas longas e escadinhas</option>
+    </select>
+
+    <h3>Tom</h3>
+    <select id="selTone">
+      <option value="facil">Fácil — transpor para um tom confortável</option>
+      <option value="original">Original — manter o tom do hinário</option>
+    </select>
+
+    <h3>Estrofes</h3>
+    <select id="selVerse">
+      <option value="all">Tocar todas as estrofes</option>
+      <option value="1">Só a 1ª estrofe</option>
+    </select>
+
+    <h3>Opções</h3>
+    <label class="check"><input type="checkbox" id="chkFingers" checked> Mostrar digitação (dedos 1-5) na partitura</label>
+    <label class="check"><input type="checkbox" id="chkNames"> Mostrar nome das notas no teclado</label>
+    <label class="check" id="rowPedal"><input type="checkbox" id="chkPedal" checked> Pedal de sustain (piano)</label>
+
+    <h3>Velocidade padrão</h3>
+    <div class="range-row"><input type="range" id="rngSpeed" min="50" max="130" step="5" value="100"><output id="outSpeed">100%</output></div>
+
+    <p class="foot">Sons de piano (cauda e suave): Salamander Grand Piano, de Alexander Holm (CC BY 3.0). Se a pasta <b>samples</b> faltar, o app usa o piano sintetizado.</p>
+    <p class="foot">Instalável como aplicativo (PWA). Funciona offline depois do primeiro acesso.</p>
+  </main>
+</section>
+
+<section id="library" class="screen">
+  <header class="bar">
+    <button class="icon-btn back" data-back="settings" aria-label="Voltar">‹</button>
+    <div class="title">Biblioteca de hinos</div>
+    <span></span>
+  </header>
+  <div class="search"><input id="q" type="search" placeholder="Número ou título…" inputmode="search" autocomplete="off"></div>
+  <ul id="list" class="list"></ul>
+</section>
+
+<section id="player" class="screen">
+  <header class="bar slim" id="pBar">
+    <button class="icon-btn back" id="pBack" aria-label="Voltar">‹</button>
+    <div class="title" id="pTitle">—</div>
+    <div class="bar-actions">
+      <button class="chip alt" id="btnHarp" title="Tom, ajuste inicial e trocas da harpa" hidden>Cordas</button>
+      <button class="chip alt" id="btnPdf" title="Baixar o hino em PDF">⬇ PDF</button>
+      <button class="chip" id="btnVoice" title="Trocar som">Cauda</button>
+    </div>
+  </header>
+  <div id="stage">
+    <div id="sheetWrap"><div id="sheet"></div><div id="loading" class="loading">Preparando…</div></div>
+    <div id="pianoWrap"></div>
+  </div>
+  <footer id="ctrl">
+    <div class="row">
+      <button id="bRestart" class="ctl" aria-label="Início">⏮</button>
+      <button id="bPrev" class="ctl" aria-label="Compasso anterior">◀◀</button>
+      <button id="bPlay" class="ctl big" aria-label="Tocar">▶</button>
+      <button id="bNext" class="ctl" aria-label="Próximo compasso">▶▶</button>
+      <button id="bFull" class="ctl" aria-label="Modo vídeo">⛶</button>
+    </div>
+    <div class="row opts">
+      <label class="mini">Veloc. <input type="range" id="pSpeed" min="50" max="130" step="5" value="100"><output id="pSpeedOut">100%</output></label>
+      <span class="mini tone"><button id="tDown" class="ctl s">−</button><span id="toneLbl">Tom</span><button id="tUp" class="ctl s">+</button></span>
+      <label class="mini">Estrofe <select id="pVerse"></select></label>
+    </div>
+    <div class="row opts">
+      <label class="mini">Acomp. <select id="pLevel"><option value="acordes">Acordes</option><option value="arp1">Arpejo simples</option><option value="arp2">Arpejo avançado</option></select></label>
+      <label class="mini">Adornos <select id="pOrn"><option value="none">Nenhum</option><option value="moderado">Moderados</option><option value="rico">Ricos</option></select></label>
+    </div>
+  </footer>
+  <button id="exitClean" class="exit-clean" hidden aria-label="Sair do modo vídeo">✕</button>
+</section>
+
+<section id="harpPanel" hidden>
+  <header class="bar slim">
+    <button class="icon-btn back" id="hpClose" aria-label="Fechar">‹</button>
+    <div class="title">Harpa · tom, ajuste e trocas</div>
+    <span></span>
+  </header>
+  <main class="scroll" id="hpBody"></main>
+</section>
+
+<script src="vexflow.js"></script>
+<script src="arranger.js"></script>
+<script src="audio.js"></script>
+<script src="harp.js"></script>
+<script src="sheet.js"></script>
+<script src="piano.js"></script>
+<script src="harpview.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
