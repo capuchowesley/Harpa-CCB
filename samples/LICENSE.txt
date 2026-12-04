@@ -1,0 +1,4 @@
+Amostras de piano: "Salamander Grand Piano" (Yamaha C5), de Alexander Holm.
+Licença: Creative Commons Attribution 3.0 (CC BY 3.0) — https://creativecommons.org/licenses/by/3.0/
+Obtidas do repositório Tonejs/audio (github.com/Tonejs/audio). Foram convertidas para mono, cortadas em 7,5 s
+com fade-out e recodificadas em MP3 96 kbps para economizar memória em celulares.
