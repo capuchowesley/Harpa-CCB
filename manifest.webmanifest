@@ -1,14 +1,14 @@
 {
-  "name": "Piano dos Hinos — DigitaHinos",
-  "short_name": "Piano Hinos",
-  "description": "Execução dos 480 hinos ao piano e teclado: partitura, letra, cifras, digitação e teclado animado.",
+  "name": "DigitaHinos Harpa",
+  "short_name": "DigitaHinos Harpa",
+  "description": "Os 480 hinos para harpa de alavancas ou de pedais: partitura, letra, cifras, digitação 1-4, avisos de troca de alavancas/pedais e harpa animada.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#efe0bf",
-  "theme_color": "#2a1b10",
+  "theme_color": "#15281d",
   "categories": ["music", "education"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

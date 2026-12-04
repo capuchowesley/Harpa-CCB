@@ -133,3 +133,4 @@ body[data-voice="harpa_celta"] #player{background:#07120c}
 .hp-list li b{color:var(--accent)}
 .hp-list li.reset b{color:var(--ink2)}
 .hp-list li.hard{background:rgba(192,118,43,.12)}
+[hidden]{display:none!important}

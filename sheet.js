@@ -541,7 +541,7 @@
 
     // rodapé
     var ft = el('g', { 'class': 'foot' }, svg);
-    el('text', { x: 72, y: 1052, 'font-family': SANS, 'font-size': 20, fill: INK2 }, ft, 'DigitaHinos · Hinário nº 5 · arranjo para ' + (self.harp ? 'harpa' : 'piano e teclado'));
+    el('text', { x: 72, y: 1052, 'font-family': SANS, 'font-size': 20, fill: INK2 }, ft, 'DigitaHinos Harpa · Hinário nº 5 · arranjo para harpa');
     el('text', { x: W - 72, y: 1052, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 20, fill: INK2 }, ft, 'Página ' + (pageIndex + 1));
 
     if (self.harp) self.drawHarpMarks(svg, pg, pageIndex, lay, cx);

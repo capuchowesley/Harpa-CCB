@@ -3,7 +3,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var DEF = { voice: 'cauda', tone: 'facil', level: 'arp1', orn: 'moderado', verse: 'all', fingers: true, names: false, pedal: true, speed: 100, last: 0,
-    instrument: 'piano', harp: 'lever-eb-34', ornH: 'none', preset: true, pedalDiagram: true, noteNames: 'cifra' };
+    instrument: 'harp', harp: 'lever-eb-34', ornH: 'none', preset: true, pedalDiagram: true, noteNames: 'cifra' };
   var VOICES = ['cauda', 'suave', 'eletrico'], VNAME = { cauda: 'Cauda', suave: 'Suave', eletrico: 'Elétrico', harpa: 'Harpa', harpa_celta: 'Harpa' }, VLONG = { cauda: 'Piano de cauda', suave: 'Piano suave', eletrico: 'Piano elétrico' };
   var BARCOL = { cauda: '#2a1b10', suave: '#1d2630', eletrico: '#123533', harpa: '#2d1219', harpa_celta: '#15281d' };
   var THEMES = {
@@ -17,7 +17,7 @@
   function harpCfg() { return HarpEngine.resolveCfg(S.harp); }
   function effVoice() { return isHarp() ? harpCfg().voice : S.voice; }
   function getOrn() { return isHarp() ? S.ornH : S.orn; }
-  function appName() { return isHarp() ? 'Harpa dos Hinos' : 'Piano dos Hinos'; }
+  function appName() { return 'DigitaHinos Harpa'; }
   var S = {};
   var DATA = null, hymns = [];
   var cur = null; // { h, arr, sheet, guitar, player, pageIdx, verse }
@@ -28,6 +28,8 @@
     var o = {};
     try { o = JSON.parse(localStorage.getItem('hp-settings') || '{}'); } catch (e) { }
     S = Object.assign({}, DEF, o);
+    S.instrument = 'harp';                       // DigitaHinos Harpa: só harpas
+    if (!HarpEngine.PRESETS[S.harp]) S.harp = DEF.harp;
   }
   function save() { try { localStorage.setItem('hp-settings', JSON.stringify(S)); } catch (e) { } }
 
@@ -41,11 +43,9 @@
     document.body.setAttribute('data-voice', v);
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.content = BARCOL[v] || '#2a1b10';
-    document.querySelectorAll('#segVoice button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === S.voice); });
-    document.querySelectorAll('#segInst button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-i') === (harp ? 'harp' : 'piano')); });
     $('btnVoice').textContent = harp ? harpCfg().short : VNAME[S.voice];
     $('btnHarp').hidden = !harp;
-    $('harpOpts').hidden = !harp; $('voiceBlock').hidden = harp; $('rowPedal').hidden = harp;
+    $('harpOpts').hidden = !harp;
     $('rowPedalDiag').hidden = !(harp && harpCfg().kind === 'pedal');
     if (harp) $('harpNote').textContent = harpCfg().label + ' · extensão ' + harpCfg().range + '. ' + (harpCfg().kind === 'pedal'
       ? 'Os 7 pedais (Ré Dó Si | Mi Fá Sol Lá) têm 3 posições (♭ ♮ ♯) e valem para todas as oitavas.'
@@ -99,7 +99,7 @@
         var slo = 1e9, shi = -1;
         arr.events.forEach(function (e) { if (e.hs != null) { if (e.hs < slo) slo = e.hs; if (e.hs > shi) shi = e.hs; } });
         view = new HarpView($('pianoWrap'), voice, harpCfg(), { lo: slo, hi: shi }, { showNames: S.names, noteStyle: S.noteNames });
-      } else view = new PianoView($('pianoWrap'), S.voice, arr.lo, arr.hi, { showNames: S.names, pedal: S.pedal });
+      }
       var player = new PianoAudio.Player(synth);
       player.rate = S.speed / 100;
       player.load(arr, h, S.verse);
@@ -232,14 +232,9 @@
     $('list').onclick = function (e) {
       var li = e.target.closest('li[data-n]'); if (li) { manual = null; openHymn(+li.getAttribute('data-n')); }
     };
-    document.querySelectorAll('#segVoice button').forEach(function (b) {
-      b.onclick = function () { S.voice = b.getAttribute('data-v'); save(); applyVoice(); };
-    });
     $('selTone').onchange = function () { S.tone = this.value; save(); };
     $('selLevel').onchange = function () { S.level = this.value; save(); };
     $('selOrn').onchange = function () { if (isHarp()) S.ornH = this.value; else S.orn = this.value; save(); };
-    $('chkNames').onchange = function () { S.names = this.checked; save(); };
-    $('chkPedal').onchange = function () { S.pedal = this.checked; save(); };
     $('pLevel').onchange = function () { S.level = this.value; $('selLevel').value = S.level; save(); if (cur) openHymn(cur.h.n); };
     $('pOrn').onchange = function () { if (isHarp()) S.ornH = this.value; else S.orn = this.value; $('selOrn').value = getOrn(); save(); if (cur) openHymn(cur.h.n); };
     $('selVerse').onchange = function () { S.verse = this.value; save(); };
@@ -258,9 +253,6 @@
       else S.voice = VOICES[(VOICES.indexOf(S.voice) + 1) % VOICES.length];
       save(); applyVoice(); if (cur) openHymn(cur.h.n);
     };
-    document.querySelectorAll('#segInst button').forEach(function (b) {
-      b.onclick = function () { S.instrument = b.getAttribute('data-i'); save(); applyVoice(); $('selOrn').value = getOrn(); };
-    });
     $('selHarp').onchange = function () { S.harp = this.value; save(); applyVoice(); };
     $('chkPreset').onchange = function () { S.preset = this.checked; save(); };
     $('chkPedalDiag').onchange = function () { S.pedalDiagram = this.checked; save(); };
@@ -349,7 +341,7 @@
     if (window.HarpEngine) HarpEngine.PRESET_IDS.forEach(function (id) { var o = document.createElement('option'); o.value = id; o.textContent = HarpEngine.PRESETS[id].label; sh.appendChild(o); });
     sh.value = S.harp; $('chkPreset').checked = !!S.preset; $('chkPedalDiag').checked = !!S.pedalDiagram; $('selNames').value = S.noteNames;
     applyVoice();
-    $('selTone').value = S.tone; $('selLevel').value = S.level; $('selOrn').value = getOrn(); $('chkNames').checked = !!S.names; $('chkPedal').checked = !!S.pedal; $('selVerse').value = S.verse;
+    $('selTone').value = S.tone; $('selLevel').value = S.level; $('selOrn').value = getOrn(); $('selVerse').value = S.verse;
     $('chkFingers').checked = !!S.fingers; $('rngSpeed').value = S.speed; $('outSpeed').textContent = S.speed + '%';
     if (S.last && hymns[S.last - 1]) {
       $('btnContinue').hidden = false;

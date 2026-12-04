@@ -3,34 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Piano e Harpa dos Hinos — DigitaHinos</title>
-<meta name="description" content="Execução dos 480 hinos ao piano: partitura, letra, cifras, digitação e teclado animado.">
-<meta name="theme-color" content="#2a1b10">
+<title>DigitaHinos Harpa</title>
+<meta name="description" content="DigitaHinos Harpa: os 480 hinos do Hinário nº 5 para harpa de alavancas ou de pedais — partitura, letra, cifras, digitação 1-4, avisos de troca de alavancas/pedais e harpa animada.">
+<meta name="theme-color" content="#15281d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Piano Hinos">
+<meta name="apple-mobile-web-app-title" content="DigitaHinos Harpa">
 <link rel="stylesheet" href="app.css">
 </head>
-<body data-voice="cauda">
+<body data-voice="harpa_celta">
 
 <section id="home" class="screen active">
   <header class="bar">
-    <div class="brand">DigitaHinos</div>
+    <div class="brand">DigitaHinos Harpa</div>
     <button id="btnSettings" class="icon-btn" aria-label="Configurações" title="Configurações">⚙</button>
   </header>
   <main class="home-main">
     <div class="hero">
       <svg viewBox="0 0 120 120" class="hero-ico" aria-hidden="true">
         <circle cx="60" cy="60" r="56" fill="var(--accent)" opacity=".18"/>
-        <rect x="18" y="34" width="84" height="52" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="4"/>
-        <g stroke="var(--ink)" stroke-width="2.5"><line x1="32" y1="34" x2="32" y2="86"/><line x1="46" y1="34" x2="46" y2="86"/><line x1="60" y1="34" x2="60" y2="86"/><line x1="74" y1="34" x2="74" y2="86"/><line x1="88" y1="34" x2="88" y2="86"/></g>
-        <g fill="var(--ink)"><rect x="27" y="34" width="10" height="32" rx="2"/><rect x="41" y="34" width="10" height="32" rx="2"/><rect x="69" y="34" width="10" height="32" rx="2"/><rect x="83" y="34" width="10" height="32" rx="2"/></g>
+        <path d="M34 98 L34 26 Q34 16 46 18 Q86 24 94 60 L94 98 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+        <g stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"><line x1="44" y1="24" x2="44" y2="96"/><line x1="54" y1="26" x2="54" y2="96"/><line x1="64" y1="30" x2="64" y2="96"/><line x1="74" y1="38" x2="74" y2="96"/><line x1="84" y1="49" x2="84" y2="96"/></g>
+        <line x1="54" y1="26" x2="54" y2="96" stroke="var(--accent)" stroke-width="3"/>
+        <rect x="28" y="92" width="72" height="10" rx="4" fill="var(--ink)"/>
       </svg>
-      <h1>Piano dos Hinos</h1>
-      <p class="sub">Hinário nº 5 · 480 hinos para piano e teclado</p>
+      <h1>DigitaHinos Harpa</h1>
+      <p class="sub">Hinário nº 5 · 480 hinos para harpa de alavancas e de pedais</p>
     </div>
     <button id="btnContinue" class="card-btn" hidden>
       <span class="small">Continuar</span>
@@ -52,11 +53,6 @@
       <span class="big">📖 Biblioteca de hinos (480)</span>
     </button>
 
-    <h3>Instrumento</h3>
-    <div class="seg2" id="segInst">
-      <button data-i="piano"><b>Piano / teclado</b><small>duas pautas · dedos 1-5</small></button>
-      <button data-i="harp"><b>Harpa</b><small>alavancas ou pedais · dedos 1-4</small></button>
-    </div>
     <div id="harpOpts" hidden>
       <h3>Modelo de harpa</h3>
       <select id="selHarp"></select>
@@ -70,14 +66,6 @@
       </select>
     </div>
 
-    <div id="voiceBlock">
-    <h3>Som do piano</h3>
-    <div class="seg3" id="segVoice">
-      <button data-v="cauda"><b>Piano de cauda</b><small>brilhante</small></button>
-      <button data-v="suave"><b>Piano suave</b><small>macio, igreja</small></button>
-      <button data-v="eletrico"><b>Elétrico</b><small>tipo Rhodes</small></button>
-    </div>
-    </div>
 
     <h3>Acompanhamento (mão esquerda)</h3>
     <select id="selLevel">
@@ -107,13 +95,11 @@
 
     <h3>Opções</h3>
     <label class="check"><input type="checkbox" id="chkFingers" checked> Mostrar digitação (dedos 1-5) na partitura</label>
-    <label class="check"><input type="checkbox" id="chkNames"> Mostrar nome das notas no teclado</label>
-    <label class="check" id="rowPedal"><input type="checkbox" id="chkPedal" checked> Pedal de sustain (piano)</label>
 
     <h3>Velocidade padrão</h3>
     <div class="range-row"><input type="range" id="rngSpeed" min="50" max="130" step="5" value="100"><output id="outSpeed">100%</output></div>
 
-    <p class="foot">Sons de piano (cauda e suave): Salamander Grand Piano, de Alexander Holm (CC BY 3.0). Se a pasta <b>samples</b> faltar, o app usa o piano sintetizado.</p>
+    <p class="foot">Som de harpa sintetizado no próprio aparelho. Partitura desenhada com VexFlow.</p>
     <p class="foot">Instalável como aplicativo (PWA). Funciona offline depois do primeiro acesso.</p>
   </main>
 </section>
@@ -177,7 +163,6 @@
 <script src="audio.js"></script>
 <script src="harp.js"></script>
 <script src="sheet.js"></script>
-<script src="piano.js"></script>
 <script src="harpview.js"></script>
 <script src="pdf.js"></script>
 <script src="app.js"></script>

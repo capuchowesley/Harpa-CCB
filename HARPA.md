@@ -1,6 +1,6 @@
 # Harpa — arquitetura
 
-Instrumento escolhido em **Ajustes → Instrumento**. O piano continua idêntico (regressão: 0 divergências em 2.880 arranjos).
+O app agora é só de harpa (DigitaHinos Harpa); o arranjador continua compatível com piano (`arranger.js` inalterado para quem usar sem opções de harpa).
 
 ## Arquivos
 | arquivo | papel |
